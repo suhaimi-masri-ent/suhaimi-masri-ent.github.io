@@ -31,7 +31,6 @@
     .login-card {
       overflow: hidden;
       width: 100%;
-      border: 1px solid var(--border);
       border-radius: 18px;
       background: var(--mint);
       box-shadow: 0 8px 24px rgb(25 60 40 / 8%);
@@ -59,7 +58,7 @@
       gap: 9px;
       min-width: 0;
       margin: 0;
-      padding: 4px 22px;
+      padding: 2px 22px;
       border: 0;
       outline: 0;
       background: transparent;
@@ -69,7 +68,9 @@
       cursor: pointer;
       transition: color 0.15s ease;
     }
-    .method-tab:hover { color: var(--ink); }
+    .method-tab:hover {
+      color: var(--ink);
+    }
     .method-tab strong {
       font-size: .94rem;
       line-height: 1.15;
@@ -83,7 +84,9 @@
       flex: 0 0 18px;
       color: currentColor;
     }
-    .method-tab[aria-selected="true"] { color: var(--green); }
+    .method-tab[aria-selected="true"] {
+      color: var(--green);
+    }
     .method-tab:focus-visible {
       outline: 2px solid #26764d;
       outline-offset: -6px;
@@ -91,26 +94,33 @@
     }
     .login-form {
       display: grid;
-      gap: 12px;
+      gap: 14px;
       margin: 0;
-      padding: 0 24px 24px;
-      border: 0;
+      padding: 20px 24px 24px;
+      border: 1px solid var(--border);
+      border-top: 0;
+      border-radius: 0 0 18px 18px;
       background: var(--mint);
     }
-    .identity-fields {
+    
+    /* Susunan baris untuk Country + National ID bersebelahan */
+    .identifier-row {
       display: grid;
-      grid-template-columns: minmax(0, 1fr);
+      grid-template-columns: 1fr;
       gap: 12px;
     }
-    .identity-fields.method-b {
-      grid-template-columns: minmax(150px, .8fr) minmax(0, 1.2fr);
+    .identifier-row.has-country {
+      grid-template-columns: 190px 1fr;
     }
+
     .field-group {
       display: grid;
-      min-width: 0;
       gap: 6px;
+      min-width: 0;
     }
-    .field-group[hidden] { display: none; }
+    .field-group[hidden] {
+      display: none;
+    }
     .login-form label {
       font-size: .92rem;
       font-weight: 600;
@@ -119,7 +129,6 @@
     .login-form input, .login-form select {
       display: block;
       width: 100%;
-      min-width: 0;
       min-height: 46px;
       padding: 10px 14px;
       border: 1px solid #c4d4ca;
@@ -149,28 +158,28 @@
     @media (max-width: 520px) {
       body { padding: 20px 12px; }
       .method-tabs { height: 96px; }
-      .method-tab { padding: 4px 12px; gap: 7px; }
+      .method-tab { padding-inline: 12px; gap: 7px; }
       .method-tab strong { font-size: .88rem; }
-      .login-form { padding: 0 16px 20px; }
-      .identity-fields.method-b {
-        grid-template-columns: minmax(112px, .85fr) minmax(0, 1.15fr);
-        gap: 8px;
+      .login-form { padding: 16px 16px 20px; }
+      /* Susun menegak semula pada skrin kecil supaya tidak sempit */
+      .identifier-row.has-country {
+        grid-template-columns: 1fr;
       }
-      .login-form input, .login-form select { padding-inline: 10px; }
     }
   </style>
 </head>
 <body>
   <main class="page">
     <h1>Login method selector</h1>
-    <p class="page-note">Updated demo. Switch tabs to check the joined panel, field layout, and password input.</p>
+    <p class="page-note">Updated demo. Choose either tab to check the joined panel border, alignment, and input types.</p>
 
     <section class="login-card" aria-label="Applicant login">
       <div class="method-tabs" role="tablist" aria-label="Login method">
         <svg class="tab-art" viewBox="0 0 1000 112" preserveAspectRatio="none" aria-hidden="true">
           <path id="left-fill" d="M0 0 H520 L480 56 L520 112 H0 Z" fill="var(--mint)"/>
           <path id="right-fill" d="M520 0 H1000 V112 H520 L480 56 Z" fill="var(--inactive)"/>
-          <path id="divider-line" d="M520 0 L480 56 L520 112" fill="none" stroke="var(--border)" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
+          <path id="divider-line" d="M520 0 L480 56 L520 111.5 H1000" fill="none" stroke="var(--border)" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
+          <path id="active-outer-border" d="M0.5 112 V18 Q0.5 0.5 24 0.5 H520" fill="none" stroke="var(--border)" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
         </svg>
 
         <button class="method-tab" id="method-a" type="button" role="tab" aria-selected="true" aria-controls="login-panel">
@@ -192,7 +201,8 @@
       </div>
 
       <form class="login-form" id="login-panel" role="tabpanel" onsubmit="event.preventDefault()">
-        <div class="identity-fields" id="identity-fields">
+        <!-- Baris pengenalan (Country + Email/National ID) -->
+        <div class="identifier-row" id="identifier-row">
           <div class="field-group" id="country-field" hidden>
             <label for="country">Country</label>
             <select id="country" name="country">
@@ -203,19 +213,20 @@
               <option value="BD">Bangladesh</option>
               <option value="PK">Pakistan</option>
               <option value="IN">India</option>
-              <option value="OTHER">Other</option>
+              <option value="OTHER">Other country</option>
             </select>
           </div>
 
           <div class="field-group">
             <label id="identifier-label" for="identifier">Email address</label>
-            <input id="identifier" name="identifier" type="email" autocomplete="username" placeholder="Enter your email address" required>
+            <input id="identifier" type="email" autocomplete="username" placeholder="Enter your email address" required>
           </div>
         </div>
 
+        <!-- Medan Kata Laluan (Password) untuk kedua-dua method -->
         <div class="field-group">
           <label for="password">Password</label>
-          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+          <input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
         </div>
 
         <button class="enter" type="submit">Enter</button>
@@ -230,9 +241,11 @@
     const leftFill = document.getElementById('left-fill');
     const rightFill = document.getElementById('right-fill');
     const dividerLine = document.getElementById('divider-line');
-    const identityFields = document.getElementById('identity-fields');
+    const activeOuterBorder = document.getElementById('active-outer-border');
+    const identifierRow = document.getElementById('identifier-row');
     const label = document.getElementById('identifier-label');
     const input = document.getElementById('identifier');
+    const passwordInput = document.getElementById('password');
     const countryField = document.getElementById('country-field');
 
     function selectMethod(method) {
@@ -249,21 +262,26 @@
       rightFill.setAttribute('d', isA
         ? 'M520 0 H1000 V112 H520 L480 56 Z'
         : 'M480 0 H1000 V112 H480 L520 56 Z');
+
       dividerLine.setAttribute('d', isA
-        ? 'M520 0 L480 56 L520 112'
-        : 'M480 0 L520 56 L480 112');
+        ? 'M520 0 L480 56 L520 111.5 H1000'
+        : 'M480 0 L520 56 L480 111.5 H0');
+
+      activeOuterBorder.setAttribute('d', isA
+        ? 'M0.5 112 V18 Q0.5 0.5 24 0.5 H520'
+        : 'M999.5 112 V18 Q999.5 0.5 976 0.5 H480');
+
+      // Kemas kini susunan bersebelahan (Country + National ID)
+      identifierRow.classList.toggle('has-country', !isA);
+      countryField.hidden = isA;
 
       label.textContent = isA ? 'Email address' : 'National ID';
       input.type = isA ? 'email' : 'text';
       input.placeholder = isA ? 'Enter your email address' : 'Enter your National ID';
       input.autocomplete = isA ? 'username' : 'off';
-      countryField.hidden = isA;
-      identityFields.classList.toggle('method-b', !isA);
+      
+      // Kosongkan input apabila bertukar tab
       input.value = '';
+      passwordInput.value = '';
     }
 
-    tabA.addEventListener('click', () => selectMethod('A'));
-    tabB.addEventListener('click', () => selectMethod('B'));
-  </script>
-</body>
-</html>
