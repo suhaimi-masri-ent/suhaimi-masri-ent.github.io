@@ -28,10 +28,11 @@
     .page { width: min(760px, 100%); }
     .page h1 { margin: 0 0 8px; font-size: 1.25rem; font-weight: 650; }
     .page-note { margin: 0 0 24px; color: var(--muted); font-size: .9rem; }
+    
+    /* Buang border keseluruhan kad supaya tab tidak aktif tiada border top & side */
     .login-card {
       overflow: hidden;
       width: 100%;
-      border: 1px solid var(--border);
       border-radius: 18px;
       background: var(--mint);
       box-shadow: 0 8px 24px rgb(25 60 40 / 8%);
@@ -93,12 +94,16 @@
       outline-offset: -6px;
       border-radius: 12px;
     }
+    
+    /* Tambah border pada bahagian borang sahaja (kiri, kanan, bawah) */
     .login-form {
       display: grid;
       gap: 12px;
       margin: 0;
       padding: 20px 24px 24px;
-      border: 0;
+      border: 1px solid var(--border);
+      border-top: 0;
+      border-radius: 0 0 18px 18px;
       background: var(--mint);
     }
     .field-group {
@@ -159,9 +164,15 @@
     <section class="login-card" aria-label="Applicant login">
       <div class="method-tabs" role="tablist" aria-label="Login method">
         <svg class="tab-art" viewBox="0 0 1000 112" preserveAspectRatio="none" aria-hidden="true">
+          <!-- Latar belakang tab -->
           <path id="left-fill" d="M0 0 H520 L480 56 L520 112 H0 Z" fill="var(--mint)"/>
           <path id="right-fill" d="M520 0 H1000 V112 H520 L480 56 Z" fill="var(--inactive)"/>
+          
+          <!-- Garis pembahagi & bawah tab tidak aktif -->
           <path id="divider-line" d="M520 0 L480 56 L520 111.5 H1000" fill="none" stroke="var(--border)" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
+          
+          <!-- Garis border luar untuk tab aktif sahaja (mengikut lengkung bucu kad) -->
+          <path id="active-outer-border" d="M0.5 112 V18 Q0.5 0.5 24 0.5 H520" fill="none" stroke="var(--border)" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
         </svg>
 
         <button class="method-tab" id="method-a" type="button" role="tab" aria-selected="true" aria-controls="login-panel">
@@ -214,6 +225,7 @@
     const leftFill = document.getElementById('left-fill');
     const rightFill = document.getElementById('right-fill');
     const dividerLine = document.getElementById('divider-line');
+    const activeOuterBorder = document.getElementById('active-outer-border');
     const label = document.getElementById('identifier-label');
     const input = document.getElementById('identifier');
     const countryField = document.getElementById('country-field');
@@ -227,16 +239,23 @@
       leftFill.setAttribute('fill', isA ? 'var(--mint)' : 'var(--inactive)');
       rightFill.setAttribute('fill', isA ? 'var(--inactive)' : 'var(--mint)');
 
-      // Kemas kini bentuk chevron & garis bawah tab tidak aktif supaya bersambung kemas
+      // Kemas kini bentuk chevron
       leftFill.setAttribute('d', isA
         ? 'M0 0 H520 L480 56 L520 112 H0 Z'
         : 'M0 0 H480 L520 56 L480 112 H0 Z');
       rightFill.setAttribute('d', isA
         ? 'M520 0 H1000 V112 H520 L480 56 Z'
         : 'M480 0 H1000 V112 H480 L520 56 Z');
+
+      // Garis pemisah tengah & garis bawah tab tidak aktif
       dividerLine.setAttribute('d', isA
         ? 'M520 0 L480 56 L520 111.5 H1000'
         : 'M480 0 L520 56 L480 111.5 H0');
+
+      // Garis luar (sisi & atas) hanya dilukis pada tab yang aktif
+      activeOuterBorder.setAttribute('d', isA
+        ? 'M0.5 112 V18 Q0.5 0.5 24 0.5 H520'
+        : 'M999.5 112 V18 Q999.5 0.5 976 0.5 H480');
 
       // Kemas kini medan borang
       label.textContent = isA ? 'Email address' : 'National ID';
