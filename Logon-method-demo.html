@@ -36,7 +36,7 @@
       background: var(--mint);
       box-shadow: 0 8px 24px rgb(25 60 40 / 8%);
     }
-    /* One joined card: no divider or gap between tabs and form. */
+    /* The tabs and form are one continuous card: no divider or inter-section gap. */
     .method-tabs {
       position: relative;
       display: grid;
@@ -44,17 +44,16 @@
       height: 132px;
       isolation: isolate;
     }
-    .tab-art { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
+    .tab-art { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
     .method-tab {
       appearance: none;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
+      gap: 9px;
       min-width: 0;
       margin: 0;
-      padding: 3px 22px;
+      padding: 2px 22px;
       border: 0;
       outline: 0;
       background: transparent;
@@ -64,41 +63,44 @@
       cursor: pointer;
     }
     .method-tab strong {
-      font-size: 1rem;
+      font-size: .94rem;
       line-height: 1.15;
       font-weight: 650;
+      white-space: nowrap;
     }
     .method-icon {
       display: block;
-      width: 19px;
-      height: 19px;
-      flex: 0 0 19px;
+      width: 18px;
+      height: 18px;
+      flex: 0 0 18px;
       color: currentColor;
     }
     .method-tab[aria-pressed="true"] { color: var(--green); }
     .method-tab:focus-visible { outline: 2px solid #26764d; outline-offset: -5px; border-radius: 10px; }
     .login-form {
       display: grid;
-      gap: 13px;
+      gap: 11px;
       margin: 0;
-      padding: 18px 24px 24px;
+      padding: 0 24px 22px;
       border: 0;
       background: var(--mint);
     }
-    .login-form label { font-size: .95rem; font-weight: 600; color: var(--green); }
-    .login-form input {
+    .login-form label { font-size: .92rem; font-weight: 600; color: var(--green); }
+    .login-form input, .login-form select {
       display: block;
       width: 100%;
-      min-height: 48px;
-      padding: 11px 14px;
+      min-height: 46px;
+      padding: 10px 14px;
       border: 1px solid #d5ded8;
       border-radius: 11px;
       background: #fff;
       color: var(--ink);
       font: inherit;
     }
+    .country-field { display: grid; gap: 6px; }
+    .country-field[hidden] { display: none; }
     .enter {
-      min-height: 46px;
+      min-height: 44px;
       border: 0;
       border-radius: 11px;
       background: #28734f;
@@ -111,9 +113,9 @@
     .hint { margin: 14px 2px 0; color: var(--muted); font-size: .82rem; }
     @media (max-width: 520px) {
       body { padding: 20px 12px; }
-      .method-tabs { height: 116px; }
-      .method-tab { padding-inline: 16px; }
-      .login-form { padding: 16px 16px 20px; }
+      .method-tab { padding-inline: 12px; gap: 7px; }
+      .method-tab strong { font-size: .88rem; }
+      .login-form { padding-inline: 16px; padding-bottom: 18px; }
     }
   </style>
 </head>
@@ -147,6 +149,19 @@
       </div>
 
       <form class="login-form" onsubmit="event.preventDefault()">
+        <div class="country-field" id="country-field" hidden>
+          <label for="country">Country of National ID</label>
+          <select id="country" name="country">
+            <option value="MY" selected>Malaysia</option>
+            <option value="SG">Singapore</option>
+            <option value="ID">Indonesia</option>
+            <option value="BN">Brunei</option>
+            <option value="BD">Bangladesh</option>
+            <option value="PK">Pakistan</option>
+            <option value="IN">India</option>
+            <option value="OTHER">Other country</option>
+          </select>
+        </div>
         <label id="identifier-label" for="identifier">Email address</label>
         <input id="identifier" type="text" autocomplete="username" placeholder="Enter your email address">
         <button class="enter" type="submit">Enter</button>
@@ -162,11 +177,18 @@
     const chevron = document.getElementById('center-chevron');
     const label = document.getElementById('identifier-label');
     const input = document.getElementById('identifier');
+    const countryField = document.getElementById('country-field');
 
     function selectMethod(method) {
       const isA = method === 'A';
       a.setAttribute('aria-pressed', String(isA));
       b.setAttribute('aria-pressed', String(!isA));
+
+      // The selected half is mint; the unselected half is neutral grey.
+      left.setAttribute('fill', isA ? '#dceee3' : '#ecefed');
+      right.setAttribute('fill', isA ? '#ecefed' : '#dceee3');
+
+      // Keep only the central chevron outline; do not draw an outline around the inactive tab.
       left.setAttribute('d', isA
         ? 'M0 0 H520 L480 66 L520 132 H0 Z'
         : 'M0 0 H480 L520 66 L480 132 H0 Z');
@@ -176,8 +198,11 @@
       chevron.setAttribute('d', isA
         ? 'M520 0 L480 66 L520 132'
         : 'M480 0 L520 66 L480 132');
+
       label.textContent = isA ? 'Email address' : 'National ID';
       input.placeholder = isA ? 'Enter your email address' : 'Enter your National ID';
+      input.autocomplete = isA ? 'username' : 'off';
+      countryField.hidden = isA;
       input.value = '';
     }
     a.addEventListener('click', () => selectMethod('A'));
