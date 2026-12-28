@@ -36,15 +36,21 @@
       background: var(--mint);
       box-shadow: 0 8px 24px rgb(25 60 40 / 8%);
     }
-    /* The tabs and form are one continuous card: no divider or inter-section gap. */
     .method-tabs {
       position: relative;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      height: 132px;
+      height: 112px;
       isolation: isolate;
     }
-    .tab-art { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+    .tab-art {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
     .method-tab {
       appearance: none;
       display: flex;
@@ -61,6 +67,10 @@
       font: inherit;
       text-align: center;
       cursor: pointer;
+      transition: color 0.15s ease;
+    }
+    .method-tab:hover {
+      color: var(--ink);
     }
     .method-tab strong {
       font-size: .94rem;
@@ -75,32 +85,52 @@
       flex: 0 0 18px;
       color: currentColor;
     }
-    .method-tab[aria-pressed="true"] { color: var(--green); }
-    .method-tab:focus-visible { outline: 2px solid #26764d; outline-offset: -5px; border-radius: 10px; }
+    .method-tab[aria-selected="true"] {
+      color: var(--green);
+    }
+    .method-tab:focus-visible {
+      outline: 2px solid #26764d;
+      outline-offset: -6px;
+      border-radius: 12px;
+    }
     .login-form {
       display: grid;
-      gap: 11px;
+      gap: 12px;
       margin: 0;
-      padding: 0 24px 22px;
+      padding: 20px 24px 24px;
       border: 0;
       background: var(--mint);
     }
-    .login-form label { font-size: .92rem; font-weight: 600; color: var(--green); }
+    .field-group {
+      display: grid;
+      gap: 6px;
+    }
+    .field-group[hidden] {
+      display: none;
+    }
+    .login-form label {
+      font-size: .92rem;
+      font-weight: 600;
+      color: var(--green);
+    }
     .login-form input, .login-form select {
       display: block;
       width: 100%;
       min-height: 46px;
       padding: 10px 14px;
-      border: 1px solid #d5ded8;
+      border: 1px solid #c4d4ca;
       border-radius: 11px;
       background: #fff;
       color: var(--ink);
       font: inherit;
     }
-    .country-field { display: grid; gap: 6px; }
-    .country-field[hidden] { display: none; }
+    .login-form input:focus, .login-form select:focus {
+      outline: 2px solid var(--border);
+      border-color: var(--green);
+    }
     .enter {
-      min-height: 44px;
+      min-height: 46px;
+      margin-top: 4px;
       border: 0;
       border-radius: 11px;
       background: #28734f;
@@ -108,37 +138,41 @@
       font: inherit;
       font-weight: 650;
       cursor: pointer;
+      transition: background 0.15s ease;
     }
     .enter:hover { background: #205f40; }
     .hint { margin: 14px 2px 0; color: var(--muted); font-size: .82rem; }
     @media (max-width: 520px) {
       body { padding: 20px 12px; }
+      .method-tabs { height: 96px; }
       .method-tab { padding-inline: 12px; gap: 7px; }
       .method-tab strong { font-size: .88rem; }
-      .login-form { padding-inline: 16px; padding-bottom: 18px; }
+      .login-form { padding: 16px 16px 20px; }
     }
   </style>
 </head>
 <body>
   <main class="page">
     <h1>Login method selector</h1>
-    <p class="page-note">Standalone visual test. Choose either tab to check alignment and the joined panel.</p>
+    <p class="page-note">Updated demo. Choose either tab to check the joined panel border, alignment, and input types.</p>
 
     <section class="login-card" aria-label="Applicant login">
-      <div class="method-tabs" role="group" aria-label="Login method">
-        <svg class="tab-art" viewBox="0 0 1000 132" preserveAspectRatio="none" aria-hidden="true">
-          <path id="left-fill" d="M0 0 H520 L480 66 L520 132 H0 Z" fill="#dceee3"/>
-          <path id="right-fill" d="M520 0 H1000 V132 H520 L480 66 Z" fill="#ecefed"/>
-          <path id="center-chevron" d="M520 0 L480 66 L520 132" fill="none" stroke="#79a88d" stroke-width="2"/>
+      <div class="method-tabs" role="tablist" aria-label="Login method">
+        <svg class="tab-art" viewBox="0 0 1000 112" preserveAspectRatio="none" aria-hidden="true">
+          <path id="left-fill" d="M0 0 H520 L480 56 L520 112 H0 Z" fill="var(--mint)"/>
+          <path id="right-fill" d="M520 0 H1000 V112 H520 L480 56 Z" fill="var(--inactive)"/>
+          <path id="divider-line" d="M520 0 L480 56 L520 111.5 H1000" fill="none" stroke="var(--border)" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
         </svg>
-        <button class="method-tab" id="method-a" type="button" aria-pressed="true" aria-label="Method A, email">
+
+        <button class="method-tab" id="method-a" type="button" role="tab" aria-selected="true" aria-controls="login-panel">
           <strong>Method A</strong>
           <svg class="method-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="3" y="5" width="18" height="14" rx="2"/>
             <path d="m4 7 8 6 8-6"/>
           </svg>
         </button>
-        <button class="method-tab" id="method-b" type="button" aria-pressed="false" aria-label="Method B, national ID">
+
+        <button class="method-tab" id="method-b" type="button" role="tab" aria-selected="false" aria-controls="login-panel">
           <strong>Method B</strong>
           <svg class="method-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="2.5" y="4.5" width="19" height="15" rx="2"/>
@@ -148,8 +182,8 @@
         </button>
       </div>
 
-      <form class="login-form" onsubmit="event.preventDefault()">
-        <div class="country-field" id="country-field" hidden>
+      <form class="login-form" id="login-panel" role="tabpanel" onsubmit="event.preventDefault()">
+        <div class="field-group" id="country-field" hidden>
           <label for="country">Country of National ID</label>
           <select id="country" name="country">
             <option value="MY" selected>Malaysia</option>
@@ -162,51 +196,59 @@
             <option value="OTHER">Other country</option>
           </select>
         </div>
-        <label id="identifier-label" for="identifier">Email address</label>
-        <input id="identifier" type="text" autocomplete="username" placeholder="Enter your email address">
+
+        <div class="field-group">
+          <label id="identifier-label" for="identifier">Email address</label>
+          <input id="identifier" type="email" autocomplete="username" placeholder="Enter your email address" required>
+        </div>
+
         <button class="enter" type="submit">Enter</button>
       </form>
     </section>
     <p class="hint">Demo only — this file does not change the live applicant login or authenticate users.</p>
   </main>
+
   <script>
-    const a = document.getElementById('method-a');
-    const b = document.getElementById('method-b');
-    const left = document.getElementById('left-fill');
-    const right = document.getElementById('right-fill');
-    const chevron = document.getElementById('center-chevron');
+    const tabA = document.getElementById('method-a');
+    const tabB = document.getElementById('method-b');
+    const leftFill = document.getElementById('left-fill');
+    const rightFill = document.getElementById('right-fill');
+    const dividerLine = document.getElementById('divider-line');
     const label = document.getElementById('identifier-label');
     const input = document.getElementById('identifier');
     const countryField = document.getElementById('country-field');
 
     function selectMethod(method) {
       const isA = method === 'A';
-      a.setAttribute('aria-pressed', String(isA));
-      b.setAttribute('aria-pressed', String(!isA));
+      tabA.setAttribute('aria-selected', String(isA));
+      tabB.setAttribute('aria-selected', String(!isA));
 
-      // The selected half is mint; the unselected half is neutral grey.
-      left.setAttribute('fill', isA ? '#dceee3' : '#ecefed');
-      right.setAttribute('fill', isA ? '#ecefed' : '#dceee3');
+      // Kemas kini warna latar tab aktif & tidak aktif
+      leftFill.setAttribute('fill', isA ? 'var(--mint)' : 'var(--inactive)');
+      rightFill.setAttribute('fill', isA ? 'var(--inactive)' : 'var(--mint)');
 
-      // Keep only the central chevron outline; do not draw an outline around the inactive tab.
-      left.setAttribute('d', isA
-        ? 'M0 0 H520 L480 66 L520 132 H0 Z'
-        : 'M0 0 H480 L520 66 L480 132 H0 Z');
-      right.setAttribute('d', isA
-        ? 'M520 0 H1000 V132 H520 L480 66 Z'
-        : 'M480 0 H1000 V132 H480 L520 66 Z');
-      chevron.setAttribute('d', isA
-        ? 'M520 0 L480 66 L520 132'
-        : 'M480 0 L520 66 L480 132');
+      // Kemas kini bentuk chevron & garis bawah tab tidak aktif supaya bersambung kemas
+      leftFill.setAttribute('d', isA
+        ? 'M0 0 H520 L480 56 L520 112 H0 Z'
+        : 'M0 0 H480 L520 56 L480 112 H0 Z');
+      rightFill.setAttribute('d', isA
+        ? 'M520 0 H1000 V112 H520 L480 56 Z'
+        : 'M480 0 H1000 V112 H480 L520 56 Z');
+      dividerLine.setAttribute('d', isA
+        ? 'M520 0 L480 56 L520 111.5 H1000'
+        : 'M480 0 L520 56 L480 111.5 H0');
 
+      // Kemas kini medan borang
       label.textContent = isA ? 'Email address' : 'National ID';
+      input.type = isA ? 'email' : 'text';
       input.placeholder = isA ? 'Enter your email address' : 'Enter your National ID';
       input.autocomplete = isA ? 'username' : 'off';
       countryField.hidden = isA;
       input.value = '';
     }
-    a.addEventListener('click', () => selectMethod('A'));
-    b.addEventListener('click', () => selectMethod('B'));
+
+    tabA.addEventListener('click', () => selectMethod('A'));
+    tabB.addEventListener('click', () => selectMethod('B'));
   </script>
 </body>
 </html>
