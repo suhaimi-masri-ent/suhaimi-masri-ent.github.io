@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Amalan Harian — Tracker</title>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --surface: #ffffff;
+      --mint: #e8f5ee;
+      --green: #1e6b48;
+      --green-light: #2b8a5e;
+      --border: #d5e2db;
+      --ink: #1e2e26;
+      --muted: #6b7d74;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 32px 16px;
+      display: grid;
+      place-items: start center;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .tracker-card {
+      width: min(480px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 10px 28px rgba(20, 50, 35, 0.07);
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 22px;
+      background: var(--mint);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .reset-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .reset-btn:hover {
+      color: #c0392b;
+      border-color: #e6b0aa;
+      background: #fdf2f2;
+    }
+
+    .table-head {
+      display: grid;
+      grid-template-columns: 1fr 64px 145px;
+      align-items: center;
+      padding: 10px 22px;
+      background: #fafcfb;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .table-head span:nth-child(2) {
+      text-align: center;
+    }
+
+    .table-head span:nth-child(3) {
+      text-align: right;
+    }
+
+    .amalan-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .amalan-item {
+      display: grid;
+      grid-template-columns: 1fr 64px 145px;
+      align-items: center;
+      padding: 14px 22px;
+      border-bottom: 1px solid #eef3f0;
+      transition: background-color 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .amalan-item:last-child {
+      border-bottom: 0;
+    }
+
+    .amalan-item:hover {
+      background: #f9fcfa;
+    }
+
+    .amalan-item.is-done {
+      background: #f3faf6;
+    }
+
+    .amalan-label {
+      font-weight: 650;
+      font-size: 0.98rem;
+      color: var(--ink);
+      transition: color 0.15s ease;
+    }
+
+    .amalan-item.is-done .amalan-label {
+      color: var(--green);
+    }
+
+    /* Kotak Semak (Custom Checkbox) */
+    .checkbox-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    .amalan-check {
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      margin: 0;
+      border: 2px solid #9cb5a8;
+      border-radius: 7px;
+      background: #fff;
+      display: grid;
+      place-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .amalan-check::before {
+      content: "";
+      width: 12px;
+      height: 12px;
+      transform: scale(0);
+      transition: transform 0.14s ease-in-out;
+      box-shadow: inset 1em 1em #fff;
+      clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+    }
+
+    .amalan-check:checked {
+      background: var(--green-light);
+      border-color: var(--green-light);
+    }
+
+    .amalan-check:checked::before {
+      transform: scale(1);
+    }
+
+    /* Paparan Tarikh / Masa */
+    .timestamp {
+      text-align: right;
+      font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }
+
+    .amalan-item.is-done .timestamp {
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    @media (max-width: 420px) {
+      .table-head, .amalan-item {
+        grid-template-columns: 1fr 50px 125px;
+        padding-inline: 16px;
+      }
+      .timestamp { font-size: 0.76rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <section class="tracker-card" aria-label="Senarai Amalan Harian">
+    <header class="card-header">
+      <h1>Amalan Harian</h1>
+      <button type="button" class="reset-btn" id="reset-all">Reset Hari Ini</button>
+    </header>
+
+    <div class="table-head">
+      <span>Amalan</span>
+      <span>Status</span>
+      <span>Date / Time</span>
+    </div>
+
+    <ul class="amalan-list" id="amalan-list">
+      <!-- Baris dijana secara automatik oleh JavaScript -->
+    </ul>
+  </section>
+
+  <script>
+    const SENARAI_AMALAN = [
+      { id: 'fh_mh', label: 'FH / MH' },
+      { id: 'tm',    label: 'TM' },
+      { id: '2j_half', label: '2J ½' },
+      { id: 'g1',    label: 'G1' },
+      { id: 'g2',    label: 'G2' }
+    ];
+
+    const STORAGE_KEY = 'amalan_harian_tracker_v1';
+    const listEl = document.getElementById('amalan-list');
+    const resetBtn = document.getElementById('reset-all');
+
+    // Muat data yang disimpan (jika ada)
+    let savedState = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+
+    function formatDateTime(date) {
+      const dd = String(date.getDate()).padStart(2, '0');
+      const mm = String(date.getMonth() + 1).padStart(2, '0');
+      const yyyy = date.getFullYear();
+      const time = date.toLocaleTimeString('ms-MY', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+      });
+      return `${dd}/${mm}/${yyyy}, ${time}`;
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(savedState));
+    }
+
+    function renderList() {
+      listEl.innerHTML = '';
+
+      SENARAI_AMALAN.forEach(item => {
+        const record = savedState[item.id] || { checked: false, timestamp: '—' };
+
+        const li = document.createElement('li');
+        li.className = `amalan-item ${record.checked ? 'is-done' : ''}`;
+
+        li.innerHTML = `
+          <span class="amalan-label">${item.label}</span>
+          <div class="checkbox-wrap">
+            <input type="checkbox" class="amalan-check" id="chk-${item.id}" ${record.checked ? 'checked' : ''}>
+          </div>
+          <span class="timestamp" id="time-${item.id}">${record.timestamp}</span>
+        `;
+
+        const checkbox = li.querySelector('.amalan-check');
+        const timeSpan = li.querySelector('.timestamp');
+
+        // Kemas kini "on the fly" bila diklik di mana-mana bahagian baris
+        li.addEventListener('click', (e) => {
+          if (e.target !== checkbox) {
+            checkbox.checked = !checkbox.checked;
+          }
+
+          const isChecked = checkbox.checked;
+          const nowText = isChecked ? formatDateTime(new Date()) : '—';
+
+          savedState[item.id] = {
+            checked: isChecked,
+            timestamp: nowText
+          };
+
+          li.classList.toggle('is-done', isChecked);
+          timeSpan.textContent = nowText;
+          saveState();
+        });
+
+        listEl.appendChild(li);
+      });
+    }
+
+    resetBtn.addEventListener('click', () => {
+      savedState = {};
+      saveState();
+      renderList();
+    });
+
+    renderList();
+  </script>
+</body>
+</html>
