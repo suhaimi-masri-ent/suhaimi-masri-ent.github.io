@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rekod Amalan Harian (30 Hari)</title>
+  <style>
+    :root {
+      --primary: #15803d;
+      --primary-light: #dcfce7;
+      --primary-hover: #166534;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --amber: #f59e0b;
+      --amber-light: #fef3c7;
+      --red-light: #fee2e2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text-main); padding: 20px; line-height: 1.5; }
+    .container { max-width: 1000px; margin: 0 auto; }
+    .header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      background: var(--card); padding: 20px 24px; border-radius: 16px;
+      border: 1px solid var(--border); margin-bottom: 20px; gap: 12px;
+    }
+    .header h1 { font-size: 1.4rem; color: var(--primary); }
+    .header p { font-size: 0.875rem; color: var(--text-muted); }
+    .btn-group { display: flex; gap: 10px; }
+    button {
+      cursor: pointer; border: none; border-radius: 10px; padding: 10px 16px;
+      font-size: 0.875rem; font-weight: 600; transition: 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: #fff; color: var(--text-main); border: 1px solid var(--border); }
+    .btn-outline:hover { background: #f1f5f9; }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px; margin-bottom: 20px;
+    }
+    .stat-card { background: var(--card); padding: 16px 20px; border-radius: 14px; border: 1px solid var(--border); }
+    .stat-card .label { font-size: 0.8rem; color: var(--text-muted); font-weight: 500; }
+    .stat-card .value { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .tab-btn { background: transparent; color: var(--text-muted); padding: 8px 16px; border-radius: 8px; }
+    .tab-btn.active { background: var(--primary-light); color: var(--primary); }
+    .panel { background: var(--card); border-radius: 16px; border: 1px solid var(--border); padding: 24px; display: none; }
+    .panel.active { display: block; }
+    .chart-title { font-size: 1rem; font-weight: 600; margin-bottom: 16px; }
+    .bar-chart {
+      display: flex; align-items: flex-end; gap: 6px; height: 200px;
+      padding: 20px 10px 10px; border-bottom: 1px solid var(--border); overflow-x: auto;
+    }
+    .bar-col {
+      flex: 1; min-width: 22px; display: flex; flex-direction: column;
+      align-items: center; height: 100%; justify-content: flex-end;
+    }
+    .bar { width: 100%; max-width: 24px; border-radius: 6px 6px 0 0; transition: height 0.3s ease; }
+    .bar-label { font-size: 0.7rem; color: var(--text-muted); margin-top: 6px; }
+    .item-progress-list { margin-top: 24px; display: grid; gap: 14px; }
+    .progress-row { display: flex; flex-direction: column; gap: 6px; }
+    .progress-header { display: flex; justify-content: space-between; font-size: 0.875rem; font-weight: 600; }
+    .progress-track { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--primary); border-radius: 999px; transition: width 0.3s ease; }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+    .cal-day-header { text-align: center; font-size: 0.75rem; font-weight: 700; color: var(--text-muted); padding-bottom: 8px; }
+    .cal-cell {
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px; min-height: 85px;
+      display: flex; flex-direction: column; justify-content: space-between; cursor: pointer;
+    }
+    .cal-cell:hover { border-color: var(--primary); }
+    .cal-cell.empty { border: none; background: transparent; cursor: default; }
+    .cal-date { font-size: 0.85rem; font-weight: 700; }
+    .cal-badge { font-size: 0.72rem; font-weight: 600; padding: 3px 6px; border-radius: 6px; text-align: center; }
+    .bg-high { background: var(--primary-light); color: var(--primary); }
+    .bg-mid  { background: var(--amber-light); color: #b45309; }
+    .bg-low  { background: var(--red-light); color: #b91c1c; }
+    .filter-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+    select { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 0.875rem; background: #fff; }
+    .table-wrapper { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+    th { color: var(--text-muted); font-weight: 600; background: #f8fafc; }
+    .date-divider td { background: #f1f5f9; font-weight: 700; color: var(--primary); font-size: 0.8rem; }
+    .status-check {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; border-radius: 6px; font-weight: bold; font-size: 0.85rem;
+    }
+    .status-done { background: var(--primary); color: #fff; }
+    .status-pending { border: 2px solid #cbd5e1; }
+    @media (max-width: 640px) {
+      .calendar-grid { grid-template-columns: repeat(4, 1fr); }
+      .cal-day-header { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div>
+      <h1>Amalan Harian (Simulasi 30 Hari)</h1>
+      <p>Rekod prestasi bagi FH / MH, TM, 2J ½, G1, dan G2</p>
+    </div>
+    <div class="btn-group">
+      <button class="btn-primary" onclick="initApp()">Jana Semula Data</button>
+      <button class="btn-outline" onclick="exportCSV()">Eksport CSV</button>
+    </div>
+  </div>
+
+  <div class="stats-grid" id="summaryCards"></div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('graph', this)">Graf Prestasi</button>
+    <button class="tab-btn" onclick="switchTab('calendar', this)">Kalendar Bulanan</button>
+    <button class="tab-btn" onclick="switchTab('table', this)">Jadual Senarai</button>
+  </div>
+
+  <div id="panel-graph" class="panel active">
+    <div class="chart-title">Bilangan Amalan Selesai Mengikut Hari (Maksimum 5 / Hari)</div>
+    <div class="bar-chart" id="dailyBarChart"></div>
+    <div class="chart-title" style="margin-top: 28px;">Peratusan Konsistensi Mengikut Amalan</div>
+    <div class="item-progress-list" id="itemProgressList"></div>
+  </div>
+
+  <div id="panel-calendar" class="panel">
+    <div class="chart-title">Paparan Kalendar 30 Hari (Klik hari untuk lihat dalam jadual)</div>
+    <div class="calendar-grid" id="calendarGrid"></div>
+  </div>
+
+  <div id="panel-table" class="panel">
+    <div class="filter-bar">
+      <div class="chart-title" style="margin:0;">Log Terperinci Amalan Harian</div>
+      <div>
+        <label for="dayFilter" style="font-size:0.85rem; color:var(--text-muted); margin-right:6px;">Tapis Hari:</label>
+        <select id="dayFilter" onchange="renderTable()">
+          <option value="ALL">Semua Hari (30 Hari)</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>AMALAN</th>
+            <th>STATUS</th>
+            <th>DATE / TIME</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  const AMALAN_LIST = [
+    { name: "FH / MH", prob: 0.65 },
+    { name: "TM",      prob: 0.70 },
+    { name: "2J ½",    prob: 0.85 },
+    { name: "G1",      prob: 0.80 },
+    { name: "G2",      prob: 0.75 }
+  ];
+
+  let dataset = [];
+
+  function formatMalayDateTime(dateObj, isDone) {
+    if (!isDone) return "—";
+    const dd = String(dateObj.getDate()).padStart(2, "0");
+    const mm = String(dateObj.getMonth() + 1).padStart(2, "0");
+    const yyyy = dateObj.getFullYear();
+
+    const hour24 = Math.floor(Math.random() * 17) + 5;
+    const min = String(Math.floor(Math.random() * 60)).padStart(2, "0");
+    const period = hour24 >= 12 ? "PTG" : "PG";
+    let hour12 = hour24 % 12;
+    if (hour12 === 0) hour12 = 12;
+
+    return dd + "/" + mm + "/" + yyyy + ", " + String(hour12).padStart(2, "0") + ":" + min + " " + period;
+  }
+
+  function generate30DaysData() {
+    const days = [];
+    const baseDate = new Date(2026, 11, 1);
+
+    for (let i = 0; i < 30; i++) {
+      const currentDate = new Date(baseDate);
+      currentDate.setDate(baseDate.getDate() + i);
+
+      const dd = String(currentDate.getDate()).padStart(2, "0");
+      const mm = String(currentDate.getMonth() + 1).padStart(2, "0");
+      const yyyy = currentDate.getFullYear();
+      const dateStr = dd + "/" + mm + "/" + yyyy;
+
+      const records = AMALAN_LIST.map(function(item) {
+        const done = Math.random() < item.prob;
+        return {
+          amalan: item.name,
+          done: done,
+          timestamp: formatMalayDateTime(currentDate, done)
+        };
+      });
+
+      const completedCount = records.filter(function(r) { return r.done; }).length;
+      days.push({
+        dayIndex: i + 1,
+        dateObj: currentDate,
+        dateStr: dateStr,
+        completedCount: completedCount,
+        records: records
+      });
+    }
+    return days;
+  }
+
+  function renderSummary() {
+    const totalTasks = dataset.length * AMALAN_LIST.length;
+    const totalCompleted = dataset.reduce(function(sum, d) { return sum + d.completedCount; }, 0);
+    const rate = Math.round((totalCompleted / totalTasks) * 100);
+    const perfectDays = dataset.filter(function(d) { return d.completedCount === AMALAN_LIST.length; }).length;
+
+    const container = document.getElementById("summaryCards");
+    container.innerHTML = "";
+
+    const items = [
+      { label: "Jumlah Amalan Selesai", value: totalCompleted + " / " + totalTasks, color: "" },
+      { label: "Kadar Konsistensi", value: rate + "%", color: "var(--primary)" },
+      { label: "Hari Penuh (5/5)", value: perfectDays + " Hari", color: "" },
+      { label: "Purata Harian", value: (totalCompleted / 30).toFixed(1) + " / 5", color: "" }
+    ];
+
+    items.forEach(function(it) {
+      const card = document.createElement("div");
+      card.className = "stat-card";
+      const lbl = document.createElement("div");
+      lbl.className = "label";
+      lbl.textContent = it.label;
+      const val = document.createElement("div");
+      val.className = "value";
+      if (it.color) val.style.color = it.color;
+      val.textContent = it.value;
+      card.appendChild(lbl);
+      card.appendChild(val);
+      container.appendChild(card);
+    });
+  }
+
+  function renderGraphs() {
+    const barChart = document.getElementById("dailyBarChart");
+    barChart.innerHTML = "";
+
+    dataset.forEach(function(d) {
+      const heightPct = (d.completedCount / AMALAN_LIST.length) * 100;
+      const color = d.completedCount === 5 ? "var(--primary)" : d.completedCount >= 3 ? "#22c55e" : "var(--amber)";
+
+      const col = document.createElement("div");
+      col.className = "bar-col";
+      col.title = d.dateStr + ": " + d.completedCount + "/5 selesai";
+
+      const bar = document.createElement("div");
+      bar.className = "bar";
+      bar.style.height = heightPct + "%";
+      bar.style.background = color;
+
+      const lbl = document.createElement("span");
+      lbl.className = "bar-label";
+      lbl.textContent = d.dayIndex;
+
+      col.appendChild(bar);
+      col.appendChild(lbl);
+      barChart.appendChild(col);
+    });
+
+    const progressList = document.getElementById("itemProgressList");
+    progressList.innerHTML = "";
+
+    AMALAN_LIST.forEach(function(item) {
+      const count = dataset.filter(function(d) {
+        return d.records.find(function(r) { return r.amalan === item.name && r.done; });
+      }).length;
+      const pct = Math.round((count / 30) * 100);
+
+      const row = document.createElement("div");
+      row.className = "progress-row";
+
+      const header = document.createElement("div");
+      header.className = "progress-header";
+      const leftSpan = document.createElement("span");
+      leftSpan.textContent = item.name;
+      const rightSpan = document.createElement("span");
+      rightSpan.textContent = count + " / 30 hari (" + pct + "%)";
+      header.appendChild(leftSpan);
+      header.appendChild(rightSpan);
+
+      const track = document.createElement("div");
+      track.className = "progress-track";
+      const fill = document.createElement("div");
+      fill.className = "progress-fill";
+      fill.style.width = pct + "%";
+      track.appendChild(fill);
+
+      row.appendChild(header);
+      row.appendChild(track);
+      progressList.appendChild(row);
+    });
+  }
+
+  function renderCalendar() {
+    const grid = document.getElementById("calendarGrid");
+    grid.innerHTML = "";
+
+    const dayNames = ["Ahd", "Isn", "Sel", "Rab", "Kha", "Jum", "Sab"];
+    dayNames.forEach(function(n) {
+      const h = document.createElement("div");
+      h.className = "cal-day-header";
+      h.textContent = n;
+      grid.appendChild(h);
+    });
+
+    const firstDayOfWeek = dataset[0].dateObj.getDay();
+    for (let e = 0; e < firstDayOfWeek; e++) {
+      const emptyCell = document.createElement("div");
+      emptyCell.className = "cal-cell empty";
+      grid.appendChild(emptyCell);
+    }
+
+    dataset.forEach(function(d) {
+      let badgeClass = "bg-low";
+      if (d.completedCount >= 4) badgeClass = "bg-high";
+      else if (d.completedCount >= 2) badgeClass = "bg-mid";
+
+      const cell = document.createElement("div");
+      cell.className = "cal-cell";
+      cell.onclick = function() { jumpToDay(d.dayIndex); };
+
+      const dateDiv = document.createElement("div");
+      dateDiv.className = "cal-date";
+      dateDiv.textContent = d.dateStr.slice(0, 5);
+
+      const badgeDiv = document.createElement("div");
+      badgeDiv.className = "cal-badge " + badgeClass;
+      badgeDiv.textContent = d.completedCount + " / 5 Selesai";
+
+      cell.appendChild(dateDiv);
+      cell.appendChild(badgeDiv);
+      grid.appendChild(cell);
+    });
+  }
+
+  function populateDayFilter() {
+    const select = document.getElementById("dayFilter");
+    select.innerHTML = "";
+
+    const allOpt = document.createElement("option");
+    allOpt.value = "ALL";
+    allOpt.textContent = "Semua Hari (30 Hari)";
+    select.appendChild(allOpt);
+
+    dataset.forEach(function(d) {
+      const opt = document.createElement("option");
+      opt.value = d.dayIndex;
+      opt.textContent = "Hari " + d.dayIndex + " (" + d.dateStr + ") - " + d.completedCount + "/5";
+      select.appendChild(opt);
+    });
+  }
+
+  function renderTable() {
+    const selected = document.getElementById("dayFilter").value;
+    const tbody = document.getElementById("tableBody");
+    tbody.innerHTML = "";
+
+    const filteredDays = selected === "ALL" ? dataset : dataset.filter(function(d) { return d.dayIndex == selected; });
+
+    filteredDays.forEach(function(d) {
+      const divRow = document.createElement("tr");
+      divRow.className = "date-divider";
+      const divCell = document.createElement("td");
+      divCell.colSpan = 3;
+      divCell.textContent = "TARIKH: " + d.dateStr + " (" + d.completedCount + "/5 Selesai)";
+      divRow.appendChild(divCell);
+      tbody.appendChild(divRow);
+
+      d.records.forEach(function(r) {
+        const row = document.createElement("tr");
+
+        const tdName = document.createElement("td");
+        const strong = document.createElement("strong");
+        strong.textContent = r.amalan;
+        tdName.appendChild(strong);
+
+        const tdStatus = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = r.done ? "status-check status-done" : "status-check status-pending";
+        badge.textContent = r.done ? "✓" : "";
+        tdStatus.appendChild(badge);
+
+        const tdTime = document.createElement("td");
+        tdTime.textContent = r.timestamp;
+
+        row.appendChild(tdName);
+        row.appendChild(tdStatus);
+        row.appendChild(tdTime);
+        tbody.appendChild(row);
+      });
+    });
+  }
+
+  function switchTab(tabName, btn) {
+    document.querySelectorAll(".tab-btn").forEach(function(b) { b.classList.remove("active"); });
+    document.querySelectorAll(".panel").forEach(function(p) { p.classList.remove("active"); });
+    btn.classList.add("active");
+    document.getElementById("panel-" + tabName).classList.add("active");
+  }
+
+  function jumpToDay(dayIndex) {
+    document.getElementById("dayFilter").value = dayIndex;
+    renderTable();
+    const tableTabBtn = document.querySelectorAll(".tab-btn")[2];
+    switchTab("table", tableTabBtn);
+  }
+
+  function exportCSV() {
+    let csv = "Tarikh,Amalan,Status,Date_Time\n";
+    dataset.forEach(function(d) {
+      d.records.forEach(function(r) {
+        csv += '"' + d.dateStr + '","' + r.amalan + '","' + (r.done ? 'Selesai' : 'Belum') + '","' + r.timestamp + '"\n';
+      });
+    });
+
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "amalan_harian_30_hari.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function initApp() {
+    dataset = generate30DaysData();
+    renderSummary();
+    renderGraphs();
+    renderCalendar();
+    populateDayFilter();
+    renderTable();
+  }
+
+  initApp();
+</script>
+</body>
+</html>
