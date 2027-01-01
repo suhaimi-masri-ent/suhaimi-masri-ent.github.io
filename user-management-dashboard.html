@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Management & e-KYC Admin Dashboard</title>
+<style>
+  :root {
+    --bg-body: #f8fafc;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f1f5f9;
+    --border-color: #e2e8f0;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-light: #eff6ff;
+    --success: #16a34a;
+    --success-bg: #dcfce7;
+    --warning: #d97706;
+    --warning-bg: #fef3c7;
+    --danger: #dc2626;
+    --danger-bg: #fee2e2;
+    --purple: #7c3aed;
+    --purple-bg: #f3e8ff;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-body);
+    color: var(--text-main);
+    line-height: 1.5;
+    padding: 24px;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .header-title h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  .header-title p {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 16px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background-color: var(--primary);
+    color: #ffffff;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--primary-hover);
+  }
+
+  .btn-outline {
+    background-color: var(--bg-surface);
+    border-color: var(--border-color);
+    color: var(--text-main);
+  }
+  .btn-outline:hover:not(:disabled) {
+    background-color: var(--bg-subtle);
+  }
+
+  .btn-success {
+    background-color: var(--success);
+    color: #ffffff;
+  }
+  .btn-success:hover:not(:disabled) {
+    background-color: #15803d;
+  }
+
+  .btn-danger {
+    background-color: var(--danger);
+    color: #ffffff;
+  }
+  .btn-danger:hover:not(:disabled) {
+    background-color: #b91c1c;
+  }
+
+  .btn-danger-outline {
+    background-color: var(--bg-surface);
+    border-color: #fecaca;
+    color: var(--danger);
+  }
+  .btn-danger-outline:hover:not(:disabled) {
+    background-color: var(--danger-bg);
+  }
+
+  .btn-sm {
+    padding: 5px 10px;
+    font-size: 0.8125rem;
+  }
+
+  /* Stats Grid */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .stat-label {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .stat-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  /* Filters Bar */
+  .toolbar {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    padding: 16px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .search-box {
+    flex: 1;
+    min-width: 240px;
+    position: relative;
+  }
+
+  .input, .select, .textarea {
+    width: 100%;
+    padding: 8px 12px;
+    font-size: 0.875rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-surface);
+    color: var(--text-main);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .input:focus, .select:focus, .textarea:focus {
+    border-color: var(--primary);
+  }
+
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .filter-group .select {
+    width: auto;
+    min-width: 150px;
+  }
+
+  /* Table */
+  .table-wrapper {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-top: none;
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+    overflow-x: auto;
+    box-shadow: var(--shadow-sm);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  th {
+    background-color: var(--bg-subtle);
+    padding: 12px 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  td {
+    padding: 14px 20px;
+    font-size: 0.875rem;
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: middle;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  tr:hover td {
+    background-color: #f8fafc;
+  }
+
+  .user-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background-color: var(--primary-light);
+    color: var(--primary);
+    font-weight: 600;
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .user-name {
+    font-weight: 600;
+    color: var(--text-main);
+  }
+
+  .user-email {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .badge-success { background: var(--success-bg); color: var(--success); }
+  .badge-warning { background: var(--warning-bg); color: var(--warning); }
+  .badge-danger  { background: var(--danger-bg);  color: var(--danger); }
+  .badge-purple  { background: var(--purple-bg);  color: var(--purple); }
+  .badge-neutral { background: var(--bg-subtle);  color: var(--text-muted); }
+  .badge-blue    { background: var(--primary-light); color: var(--primary); }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: currentColor;
+  }
+
+  /* Modal Overlay */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1000;
+    backdrop-filter: blur(2px);
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal {
+    background: var(--bg-surface);
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 780px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-xl);
+    overflow: hidden;
+    animation: modalFadeIn 0.18s ease-out;
+  }
+
+  .modal-sm {
+    max-width: 460px;
+  }
+
+  @keyframes modalFadeIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.98); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .modal-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .modal-profile-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .avatar-lg {
+    width: 50px;
+    height: 50px;
+    font-size: 1.125rem;
+  }
+
+  .close-btn {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 4px;
+  }
+  .close-btn:hover {
+    color: var(--text-main);
+  }
+
+  /* Modal Tabs */
+  .modal-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border-color);
+    background-color: var(--bg-subtle);
+    padding: 0 24px;
+    gap: 20px;
+    overflow-x: auto;
+  }
+
+  .tab-btn {
+    padding: 12px 4px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .tab-btn.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+  }
+
+  .modal-body {
+    padding: 24px;
+    overflow-y: auto;
+    flex: 1;
+  }
+
+  .tab-pane {
+    display: none;
+  }
+  .tab-pane.active {
+    display: block;
+  }
+
+  .modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border-color);
+    background-color: var(--bg-subtle);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  /* Form & Detail Grids inside Modal */
+  .section-title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: var(--text-main);
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    background: var(--bg-subtle);
+    padding: 14px;
+    border-radius: var(--radius-md);
+    margin-bottom: 20px;
+  }
+
+  .info-item label {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
+
+  .info-item span {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  /* KYC Document Preview Cards */
+  .kyc-docs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 600px) {
+    .kyc-docs { grid-template-columns: 1fr; }
+  }
+
+  .doc-card {
+    border: 1px dashed #cbd5e1;
+    border-radius: var(--radius-md);
+    padding: 16px;
+    background: #f8fafc;
+    text-align: center;
+  }
+
+  .doc-preview-box {
+    height: 130px;
+    background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+    border-radius: var(--radius-sm);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    color: #334155;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .doc-preview-box svg {
+    width: 32px;
+    height: 32px;
+    margin-bottom: 6px;
+    color: #475569;
+  }
+
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  /* Permission Matrix */
+  .perm-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .perm-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+
+  .perm-item:hover {
+    background-color: var(--bg-subtle);
+  }
+
+  .perm-item input[type="checkbox"] {
+    margin-top: 3px;
+    width: 16px;
+    height: 16px;
+    accent-color: var(--primary);
+  }
+
+  .perm-text strong {
+    display: block;
+    font-size: 0.8125rem;
+  }
+
+  .perm-text small {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  /* Security Action Boxes */
+  .action-box {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+
+  .action-box.danger-zone {
+    border-color: #fecaca;
+    background-color: #fef2f2;
+  }
+
+  .action-box h4 {
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  .action-box p {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+
+  /* Audit Log List */
+  .audit-list {
+    list-style: none;
+    border-left: 2px solid var(--border-color);
+    margin-left: 8px;
+    padding-left: 18px;
+  }
+
+  .audit-item {
+    position: relative;
+    margin-bottom: 16px;
+  }
+
+  .audit-item::before {
+    content: "";
+    position: absolute;
+    left: -23px;
+    top: 5px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--primary);
+  }
+
+  .audit-time {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .audit-desc {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  /* Toast Notification */
+  .toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .toast {
+    background: #0f172a;
+    color: #ffffff;
+    padding: 12px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem;
+    box-shadow: var(--shadow-md);
+    animation: modalFadeIn 0.2s ease;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Top Header -->
+  <div class="header">
+    <div class="header-title">
+      <h1>User Management & Identity Verification</h1>
+      <p>Semak dokumen e-KYC, tetapkan role akses, dan pantau keselamatan akaun pengguna.</p>
+    </div>
+    <button class="btn btn-primary" onclick="openAddUserModal()">
+      + Tambah Pengguna
+    </button>
+  </div>
+
+  <!-- Summary KPI Cards -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Jumlah Pengguna</div>
+      <div class="stat-value" id="statTotal">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Identiti Disahkan (Verified)</div>
+      <div class="stat-value" style="color: var(--success);" id="statVerified">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Menunggu Semakan e-KYC</div>
+      <div class="stat-value" style="color: var(--warning);" id="statPending">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Akaun Digantung (Suspended)</div>
+      <div class="stat-value" style="color: var(--danger);" id="statSuspended">0</div>
+    </div>
+  </div>
+
+  <!-- Filter & Search Toolbar -->
+  <div class="toolbar">
+    <div class="search-box">
+      <input type="text" id="searchInput" class="input" placeholder="Cari nama, e-mel, atau no. MyKad..." oninput="renderTable()">
+    </div>
+    <div class="filter-group">
+      <select id="roleFilter" class="select" onchange="renderTable()">
+        <option value="ALL">Semua Role</option>
+        <option value="Super Admin">Super Admin</option>
+        <option value="Manager">Manager</option>
+        <option value="Staff">Staff</option>
+        <option value="Viewer">Viewer</option>
+      </select>
+      <select id="kycFilter" class="select" onchange="renderTable()">
+        <option value="ALL">Semua Status e-KYC</option>
+        <option value="Verified">Verified</option>
+        <option value="Pending">Pending Review</option>
+        <option value="Rejected">Rejected</option>
+      </select>
+      <select id="statusFilter" class="select" onchange="renderTable()">
+        <option value="ALL">Semua Status Akaun</option>
+        <option value="Active">Active</option>
+        <option value="Suspended">Suspended</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Users Data Table -->
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Pengguna</th>
+          <th>No. ID / Dokumen</th>
+          <th>Role</th>
+          <th>Status e-KYC</th>
+          <th>Status Akaun</th>
+          <th style="text-align: right;">Tindakan</th>
+        </tr>
+      </thead>
+      <tbody id="userTableBody">
+        <!-- Rendered by JS -->
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- User Profile & Verification Modal -->
+<div class="modal-backdrop" id="profileModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-profile-info">
+        <div class="avatar avatar-lg" id="modalAvatar">AH</div>
+        <div>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <h2 style="font-size: 1.125rem;" id="modalName">Ahmad Hakim</h2>
+            <span id="modalKycBadge"></span>
+            <span id="modalStatusBadge"></span>
+          </div>
+          <p style="font-size: 0.8125rem; color: var(--text-muted);" id="modalEmail">ahmad.hakim@syarikat.my</p>
+        </div>
+      </div>
+      <button class="close-btn" onclick="closeProfileModal()">&times;</button>
+    </div>
+
+    <!-- Modal Navigation Tabs -->
+    <div class="modal-tabs">
+      <button class="tab-btn active" data-tab="tab-kyc" onclick="switchTab('tab-kyc')">1. Pengesahan Identiti (e-KYC)</button>
+      <button class="tab-btn" data-tab="tab-roles" onclick="switchTab('tab-roles')">2. Role & Kebenaran</button>
+      <button class="tab-btn" data-tab="tab-security" onclick="switchTab('tab-security')">3. Kawalan & Keselamatan</button>
+      <button class="tab-btn" data-tab="tab-audit" onclick="switchTab('tab-audit')">4. Log Aktiviti & Nota</button>
+    </div>
+
+    <div class="modal-body">
+      <!-- TAB 1: IDENTITY & KYC -->
+      <div id="tab-kyc" class="tab-pane active">
+        <div class="info-grid">
+          <div class="info-item">
+            <label>No. MyKad / Pasport</label>
+            <span id="detailIcNumber">-</span>
+          </div>
+          <div class="info-item">
+            <label>No. Telefon (OTP Verified)</label>
+            <span id="detailPhone">-</span>
+          </div>
+          <div class="info-item">
+            <label>Tarikh Daftar</label>
+            <span id="detailJoined">-</span>
+          </div>
+          <div class="info-item">
+            <label>Pengesahan 2FA / MFA</label>
+            <span id="detailMfa">-</span>
+          </div>
+        </div>
+
+        <h3 class="section-title">Dokumen e-KYC Dimuat Naik</h3>
+        <div class="kyc-docs">
+          <div class="doc-card">
+            <div class="doc-preview-box">
+              <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                <circle cx="8.5" cy="10.5" r="1.5"></circle>
+                <path d="M5.5 15.5c.8-1.5 2.2-2 3-2s2.2.5 3 2M14 10h4M14 14h4"></path>
+              </svg>
+              <span>MyKad / Pasport (Depan & Belakang)</span>
+              <span style="font-size: 0.7rem; color: #64748b; margin-top: 2px;" id="docIdCaption">ID: 940512-10-XXXX</span>
+            </div>
+            <span class="badge badge-blue">Kualiti Imej: Jelas (98%)</span>
+          </div>
+
+          <div class="doc-card">
+            <div class="doc-preview-box">
+              <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <circle cx="12" cy="8" r="4"></circle>
+                <path d="M5 20c1.5-3.5 4.2-5 7-5s5.5 1.5 7 5"></path>
+              </svg>
+              <span>Swafoto Liveness (Selfie)</span>
+              <span style="font-size: 0.7rem; color: #64748b; margin-top: 2px;">Padanan Wajah: 99.1% Match</span>
+            </div>
+            <span class="badge badge-success">Liveness Check Lulus</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="kycNoteInput">Catatan Semakan Admin (Wajib jika Reject)</label>
+          <textarea id="kycNoteInput" class="textarea" rows="2" placeholder="Contoh: Dokumen sah dan sepadan, atau nyatakan sebab penolakan (cth: Gambar kabur)..."></textarea>
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button class="btn btn-success" onclick="updateKycStatus('Verified')">✓ Luluskan Identiti (Approve)</button>
+          <button class="btn btn-danger" onclick="updateKycStatus('Rejected')">✕ Tolak Permohonan (Reject)</button>
+        </div>
+      </div>
+
+      <!-- TAB 2: ROLES & PERMISSIONS -->
+      <div id="tab-roles" class="tab-pane">
+        <div class="form-group">
+          <label for="modalRoleSelect">Peranan Utama (Role Assignment)</label>
+          <select id="modalRoleSelect" class="select" onchange="applyDefaultPermissionsByRole()">
+            <option value="Super Admin">Super Admin — Akses penuh semua modul</option>
+            <option value="Manager">Manager — Urus pasukan, laporan & kelulusan</option>
+            <option value="Staff">Staff — Operasi harian & kemas kini rekod</option>
+            <option value="Viewer">Viewer — Akses bacaan sahaja (Read-only)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="modalDepartmentSelect">Jabatan / Cawangan (Organization Scope)</label>
+          <select id="modalDepartmentSelect" class="select">
+            <option value="HQ - Kuala Lumpur">HQ - Kuala Lumpur</option>
+            <option value="Operasi & Kewangan">Operasi & Kewangan</option>
+            <option value="Teknologi & Produk">Teknologi & Produk</option>
+            <option value="Khidmat Pelanggan">Khidmat Pelanggan</option>
+          </select>
+        </div>
+
+        <h3 class="section-title" style="margin-top: 18px;">Matriks Kebenaran Terperinci (Custom Permissions)</h3>
+        <div class="perm-grid" id="permissionsContainer">
+          <!-- Checkboxes rendered by JS -->
+        </div>
+
+        <button class="btn btn-primary" onclick="saveRoleAndPermissions()">Simpan Tetapan Role & Akses</button>
+      </div>
+
+      <!-- TAB 3: SECURITY & ACCOUNT CONTROL -->
+      <div id="tab-security" class="tab-pane">
+        <div class="action-box">
+          <div>
+            <h4>Hantar Pautan Tetapan Semula Kata Laluan</h4>
+            <p>Menghantar e-mel pautan selamat untuk pengguna menetapkan kata laluan baharu.</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="triggerSecurityAction('Pautan reset kata laluan telah dihantar ke e-mel pengguna.')">Reset Password</button>
+        </div>
+
+        <div class="action-box">
+          <div>
+            <h4>Tamatkan Semua Sesi Log Masuk (Force Logout)</h4>
+            <p>Log keluar akaun ini daripada semua pelayar dan peranti mudah alih secara serta-merta.</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="triggerSecurityAction('Semua sesi aktif pengguna telah ditamatkan.')">Force Logout</button>
+        </div>
+
+        <div class="action-box">
+          <div>
+            <h4>Tetapkan Semula 2FA / MFA</h4>
+            <p>Gunakan jika pengguna kehilangan telefon atau akses ke aplikasi Authenticator.</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="resetUserMfa()">Reset 2FA</button>
+        </div>
+
+        <div class="action-box danger-zone">
+          <div>
+            <h4 style="color: var(--danger);" id="suspendTitle">Gantung Akaun Pengguna (Suspend)</h4>
+            <p id="suspendDesc">Menyekat pengguna daripada log masuk buat sementara waktu tanpa memadam data.</p>
+          </div>
+          <button class="btn btn-danger btn-sm" id="suspendBtn" onclick="toggleAccountSuspension()">Suspend Akaun</button>
+        </div>
+      </div>
+
+      <!-- TAB 4: AUDIT TRAIL & INTERNAL NOTES -->
+      <div id="tab-audit" class="tab-pane">
+        <div class="form-group">
+          <label for="adminInternalNote">Nota Dalaman Admin (Hanya dilihat oleh pasukan Admin)</label>
+          <div style="display: flex; gap: 8px;">
+            <input type="text" id="adminInternalNote" class="input" placeholder="Tambah catatan mengenai pengguna ini...">
+            <button class="btn btn-primary" onclick="addInternalNote()">Tambah</button>
+          </div>
+        </div>
+
+        <h3 class="section-title" style="margin-top: 20px;">Sejarah Aktiviti & Jejak Audit</h3>
+        <ul class="audit-list" id="auditLogList">
+          <!-- Rendered by JS -->
+        </ul>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeProfileModal()">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add New User Modal -->
+<div class="modal-backdrop" id="addUserModal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h2 style="font-size: 1.125rem;">Tambah Pengguna Baharu</h2>
+      <button class="close-btn" onclick="closeAddUserModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Nama Penuh</label>
+        <input type="text" id="newUserName" class="input" placeholder="Contoh: Nurul Izzah">
+      </div>
+      <div class="form-group">
+        <label>Alamat E-mel</label>
+        <input type="email" id="newUserEmail" class="input" placeholder="nurul@syarikat.my">
+      </div>
+      <div class="form-group">
+        <label>No. MyKad / Pasport</label>
+        <input type="text" id="newUserIc" class="input" placeholder="960814-14-5522">
+      </div>
+      <div class="form-group">
+        <label>Role Permulaan</label>
+        <select id="newUserRole" class="select">
+          <option value="Staff">Staff</option>
+          <option value="Manager">Manager</option>
+          <option value="Viewer">Viewer</option>
+          <option value="Super Admin">Super Admin</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeAddUserModal()">Batal</button>
+      <button class="btn btn-primary" onclick="createNewUser()">Cipta Akaun</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+  const ALL_PERMISSIONS = [
+    { id: "users.read",   label: "Lihat Senarai Pengguna", desc: "Akses bacaan profil asas" },
+    { id: "users.verify", label: "Luluskan e-KYC",         desc: "Semak & sahkan dokumen ID" },
+    { id: "roles.manage", label: "Ubah Role & Akses",      desc: "Tetapkan peranan pengguna" },
+    { id: "data.export",  label: "Eksport Laporan CSV",    desc: "Muat turun data sensitif" },
+    { id: "billing.view", label: "Akses Kewangan",         desc: "Lihat invois & transaksi" },
+    { id: "audit.read",   label: "Lihat Log Audit",        desc: "Pantau aktiviti keselamatan" }
+  ];
+
+  const ROLE_DEFAULT_PERMS = {
+    "Super Admin": ["users.read", "users.verify", "roles.manage", "data.export", "billing.view", "audit.read"],
+    "Manager":     ["users.read", "users.verify", "data.export", "audit.read"],
+    "Staff":       ["users.read", "data.export"],
+    "Viewer":      ["users.read"]
+  };
+
+  let users = [
+    {
+      id: 1,
+      name: "Ahmad Hakim bin Zulkifli",
+      email: "ahmad.hakim@syarikat.my",
+      ic: "920418-10-5411",
+      phone: "+60 12-345 6789",
+      role: "Super Admin",
+      department: "HQ - Kuala Lumpur",
+      kycStatus: "Verified",
+      kycNote: "Dokumen MyKad sah dan sepadan dengan swafoto.",
+      accountStatus: "Active",
+      mfaEnabled: true,
+      joined: "12 Jan 2025",
+      permissions: ["users.read", "users.verify", "roles.manage", "data.export", "billing.view", "audit.read"],
+      logs: [
+        { time: "Hari ini, 09:42 AM", desc: "Log masuk berjaya dari Chrome (macOS) • IP 115.134.22.10" },
+        { time: "28 Dis 2026, 04:15 PM", desc: "Meluluskan pengesahan e-KYC untuk Siti Aminah" }
+      ]
+    },
+    {
+      id: 2,
+      name: "Siti Aminah binti Rahman",
+      email: "siti.aminah@syarikat.my",
+      ic: "951103-08-6124",
+      phone: "+60 17-889 1120",
+      role: "Manager",
+      department: "Operasi & Kewangan",
+      kycStatus: "Pending",
+      kycNote: "",
+      accountStatus: "Active",
+      mfaEnabled: true,
+      joined: "01 Jan 2027",
+      permissions: ["users.read", "users.verify", "data.export", "audit.read"],
+      logs: [
+        { time: "Hari ini, 08:15 AM", desc: "Memuat naik dokumen MyKad & swafoto e-KYC untuk semakan" },
+        { time: "01 Jan 2027, 05:30 PM", desc: "Akaun didaftarkan dan e-mel disahkan" }
+      ]
+    },
+    {
+      id: 3,
+      name: "Kelvin Tan Wei Ming",
+      email: "kelvin.tan@syarikat.my",
+      ic: "900722-07-5093",
+      phone: "+60 16-402 9981",
+      role: "Staff",
+      department: "Teknologi & Produk",
+      kycStatus: "Verified",
+      kycNote: "Disahkan secara manual oleh pasukan pematuhan.",
+      accountStatus: "Active",
+      mfaEnabled: false,
+      joined: "19 Ogos 2026",
+      permissions: ["users.read", "data.export"],
+      logs: [
+        { time: "Semalam, 06:10 PM", desc: "Mengeksport laporan bulanan pengguna" }
+      ]
+    },
+    {
+      id: 4,
+      name: "Priya Darshini Nair",
+      email: "priya.nair@syarikat.my",
+      ic: "970214-14-6880",
+      phone: "+60 11-2304 5512",
+      role: "Staff",
+      department: "Khidmat Pelanggan",
+      kycStatus: "Rejected",
+      kycNote: "Gambar bahagian belakang MyKad silau dan nombor tidak jelas. Sila muat naik semula.",
+      accountStatus: "Active",
+      mfaEnabled: true,
+      joined: "29 Dis 2026",
+      permissions: ["users.read"],
+      logs: [
+        { time: "30 Dis 2026, 11:20 AM", desc: "Permohonan e-KYC ditolak oleh Admin (Gambar kabur)" }
+      ]
+    },
+    {
+      id: 5,
+      name: "Muhammad Hafiz bin Roslan",
+      email: "hafiz.roslan@syarikat.my",
+      ic: "880909-01-5337",
+      phone: "+60 19-771 3409",
+      role: "Viewer",
+      department: "Operasi & Kewangan",
+      kycStatus: "Pending",
+      kycNote: "",
+      accountStatus: "Suspended",
+      mfaEnabled: false,
+      joined: "14 Nov 2026",
+      permissions: ["users.read"],
+      logs: [
+        { time: "15 Dis 2026, 02:05 PM", desc: "Akaun digantung sementara kerana percubaan log masuk mencurigakan" }
+      ]
+    }
+  ];
+
+  let selectedUserId = null;
+
+  function getInitials(name) {
+    return name.split(" ").slice(0, 2).map(n => n[0]).join("").toUpperCase();
+  }
+
+  function renderKycBadge(status) {
+    if (status === "Verified") return `<span class="badge badge-success"><span class="dot"></span>Verified</span>`;
+    if (status === "Pending")  return `<span class="badge badge-warning"><span class="dot"></span>Pending Review</span>`;
+    return `<span class="badge badge-danger"><span class="dot"></span>Rejected</span>`;
+  }
+
+  function renderAccountBadge(status) {
+    if (status === "Active") return `<span class="badge badge-blue">Active</span>`;
+    return `<span class="badge badge-danger">Suspended</span>`;
+  }
+
+  function renderRoleBadge(role) {
+    if (role === "Super Admin") return `<span class="badge badge-purple">${role}</span>`;
+    if (role === "Manager")     return `<span class="badge badge-blue">${role}</span>`;
+    return `<span class="badge badge-neutral">${role}</span>`;
+  }
+
+  function updateStats() {
+    document.getElementById("statTotal").textContent = users.length;
+    document.getElementById("statVerified").textContent = users.filter(u => u.kycStatus === "Verified").length;
+    document.getElementById("statPending").textContent = users.filter(u => u.kycStatus === "Pending").length;
+    document.getElementById("statSuspended").textContent = users.filter(u => u.accountStatus === "Suspended").length;
+  }
+
+  function renderTable() {
+    const query = document.getElementById("searchInput").value.toLowerCase();
+    const roleFilter = document.getElementById("roleFilter").value;
+    const kycFilter = document.getElementById("kycFilter").value;
+    const statusFilter = document.getElementById("statusFilter").value;
+
+    const filtered = users.filter(u => {
+      const matchQuery = u.name.toLowerCase().includes(query) ||
+                         u.email.toLowerCase().includes(query) ||
+                         u.ic.toLowerCase().includes(query);
+      const matchRole = roleFilter === "ALL" || u.role === roleFilter;
+      const matchKyc = kycFilter === "ALL" || u.kycStatus === kycFilter;
+      const matchStatus = statusFilter === "ALL" || u.accountStatus === statusFilter;
+      return matchQuery && matchRole && matchKyc && matchStatus;
+    });
+
+    const tbody = document.getElementById("userTableBody");
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding: 32px; color: var(--text-muted);">Tiada rekod pengguna ditemui.</td></tr>`;
+    } else {
+      tbody.innerHTML = filtered.map(u => `
+        <tr>
+          <td>
+            <div class="user-cell">
+              <div class="avatar">${getInitials(u.name)}</div>
+              <div>
+                <div class="user-name">${u.name}</div>
+                <div class="user-email">${u.email}</div>
+              </div>
+            </div>
+          </td>
+          <td><span style="font-family: monospace; font-size: 0.8125rem;">${u.ic}</span></td>
+          <td>${renderRoleBadge(u.role)}</td>
+          <td>${renderKycBadge(u.kycStatus)}</td>
+          <td>${renderAccountBadge(u.accountStatus)}</td>
+          <td style="text-align: right;">
+            <button class="btn btn-outline btn-sm" onclick="openProfileModal(${u.id})">
+              View Profile
+            </button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    updateStats();
+  }
+
+  function openProfileModal(userId) {
+    selectedUserId = userId;
+    const user = users.find(u => u.id === userId);
+    if (!user) return;
+
+    document.getElementById("modalAvatar").textContent = getInitials(user.name);
+    document.getElementById("modalName").textContent = user.name;
+    document.getElementById("modalEmail").textContent = `${user.email} • ${user.department}`;
+    document.getElementById("modalKycBadge").innerHTML = renderKycBadge(user.kycStatus);
+    document.getElementById("modalStatusBadge").innerHTML = renderAccountBadge(user.accountStatus);
+
+    // Tab 1: KYC Info
+    document.getElementById("detailIcNumber").textContent = user.ic;
+    document.getElementById("detailPhone").textContent = user.phone;
+    document.getElementById("detailJoined").textContent = user.joined;
+    document.getElementById("detailMfa").textContent = user.mfaEnabled ? "Aktif (Authenticator)" : "Tidak Aktif";
+    document.getElementById("docIdCaption").textContent = `ID: ${user.ic}`;
+    document.getElementById("kycNoteInput").value = user.kycNote || "";
+
+    // Tab 2: Role & Permissions
+    document.getElementById("modalRoleSelect").value = user.role;
+    document.getElementById("modalDepartmentSelect").value = user.department;
+    renderPermissionsCheckboxes(user.permissions);
+
+    // Tab 3: Security
+    updateSuspendUI(user);
+
+    // Tab 4: Audit Logs
+    renderAuditLogs(user);
+
+    switchTab("tab-kyc");
+    document.getElementById("profileModal").classList.add("open");
+  }
+
+  function closeProfileModal() {
+    document.getElementById("profileModal").classList.remove("open");
+    selectedUserId = null;
+  }
+
+  function switchTab(tabId) {
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.tab === tabId);
+    });
+    document.querySelectorAll(".tab-pane").forEach(pane => {
+      pane.classList.toggle("active", pane.id === tabId);
+    });
+  }
+
+  function updateKycStatus(newStatus) {
+    const user = users.find(u => u.id === selectedUserId);
+    if (!user) return;
+
+    const note = document.getElementById("kycNoteInput").value.trim();
+    if (newStatus === "Rejected" && !note) {
+      showToast("Sila masukkan catatan sebab penolakan e-KYC.");
+      return;
+    }
+
+    user.kycStatus = newStatus;
+    user.kycNote = note;
+    user.logs.unshift({
+      time: "Baru sebentar tadi",
+      desc: `Status e-KYC dikemas kini kepada "${newStatus}"${note ? ` (Nota: ${note})` : ""}`
+    });
+
+    openProfileModal(user.id);
+    renderTable();
+    showToast(`Identiti ${user.name} telah dikemas kini kepada ${newStatus}.`);
+  }
+
+  function renderPermissionsCheckboxes(userPerms) {
+    const container = document.getElementById("permissionsContainer");
+    container.innerHTML = ALL_PERMISSIONS.map(p => `
+      <label class="perm-item">
+        <input type="checkbox" value="${p.id}" ${userPerms.includes(p.id) ? "checked" : ""}>
+        <div class="perm-text">
+          <strong>${p.label}</strong>
+          <small>${p.desc}</small>
+        </div>
+      </label>
+    `).join("");
+  }
+
+  function applyDefaultPermissionsByRole() {
+    const selectedRole = document.getElementById("modalRoleSelect").value;
+    const defaults = ROLE_DEFAULT_PERMS[selectedRole] || [];
+    renderPermissionsCheckboxes(defaults);
+  }
+
+  function saveRoleAndPermissions() {
+    const user = users.find(u => u.id === selectedUserId);
+    if (!user) return;
+
+    const newRole = document.getElementById("modalRoleSelect").value;
+    const newDept = document.getElementById("modalDepartmentSelect").value;
+    const checkedPerms = Array.from(document.querySelectorAll("#permissionsContainer input:checked")).map(cb => cb.value);
+
+    user.role = newRole;
+    user.department = newDept;
+    user.permissions = checkedPerms;
+    user.logs.unshift({
+      time: "Baru sebentar tadi",
+      desc: `Role ditukar kepada "${newRole}" (${newDept}) dengan ${checkedPerms.length} kebenaran aktif`
+    });
+
+    openProfileModal(user.id);
+    renderTable();
+    showToast(`Role & kebenaran untuk ${user.name} berjaya disimpan.`);
+  }
+
+  function updateSuspendUI(user) {
+    const title = document.getElementById("suspendTitle");
+    const desc = document.getElementById("suspendDesc");
+    const btn = document.getElementById("suspendBtn");
+
+    if (user.accountStatus === "Active") {
+      title.textContent = "Gantung Akaun Pengguna (Suspend)";
+      desc.textContent = "Menyekat pengguna daripada log masuk buat sementara waktu tanpa memadam data.";
+      btn.textContent = "Suspend Akaun";
+      btn.className = "btn btn-danger btn-sm";
+    } else {
+      title.textContent = "Aktifkan Semula Akaun (Reactivate)";
+      desc.textContent = "Akaun ini sedang digantung. Klik untuk membenarkan log masuk semula.";
+      btn.textContent = "Aktifkan Akaun";
+      btn.className = "btn btn-success btn-sm";
+    }
+  }
+
+  function toggleAccountSuspension() {
+    const user = users.find(u => u.id === selectedUserId);
+    if (!user) return;
+
+    user.accountStatus = user.accountStatus === "Active" ? "Suspended" : "Active";
+    user.logs.unshift({
+      time: "Baru sebentar tadi",
+      desc: `Status akaun ditukar kepada "${user.accountStatus}" oleh Admin`
+    });
+
+    openProfileModal(user.id);
+    renderTable();
+    showToast(`Status akaun ${user.name} kini: ${user.accountStatus}.`);
+  }
+
+  function resetUserMfa() {
+    const user = users.find(u => u.id === selectedUserId);
+    if (!user) return;
+
+    user.mfaEnabled = false;
+    user.logs.unshift({
+      time: "Baru sebentar tadi",
+      desc: "Tetapan 2FA/MFA ditetapkan semula oleh Admin"
+    });
+
+    openProfileModal(user.id);
+    showToast("2FA pengguna telah ditetapkan semula.");
+  }
+
+  function triggerSecurityAction(message) {
+    const user = users.find(u => u.id === selectedUserId);
+    if (!user) return;
+
+    user.logs.unshift({
+      time: "Baru sebentar tadi",
+      desc: message
+    });
+    renderAuditLogs(user);
+    showToast(message);
+  }
+
+  function renderAuditLogs(user) {
+    const list = document.getElementById("auditLogList");
+    list.innerHTML = user.logs.map(log => `
+      <li class="audit-item">
+        <div class="audit-time">${log.time}</div>
+        <div class="audit-desc">${log.desc}</div>
+      </li>
+    `).join("");
+  }
+
+  function addInternalNote() {
+    const user = users.find(u => u.id === selectedUserId);
+    const input = document.getElementById("adminInternalNote");
+    const text = input.value.trim();
+    if (!user || !text) return;
+
+    user.logs.unshift({
+      time: "Baru sebentar tadi • Nota Admin",
+      desc: text
+    });
+    input.value = "";
+    renderAuditLogs(user);
+    showToast("Nota dalaman ditambah ke rekod audit.");
+  }
+
+  // Add User Modal Functions
+  function openAddUserModal() {
+    document.getElementById("addUserModal").classList.add("open");
+  }
+
+  function closeAddUserModal() {
+    document.getElementById("addUserModal").classList.remove("open");
+  }
+
+  function createNewUser() {
+    const name = document.getElementById("newUserName").value.trim();
+    const email = document.getElementById("newUserEmail").value.trim();
+    const ic = document.getElementById("newUserIc").value.trim();
+    const role = document.getElementById("newUserRole").value;
+
+    if (!name || !email || !ic) {
+      showToast("Sila lengkapkan nama, e-mel, dan no. MyKad.");
+      return;
+    }
+
+    const newUser = {
+      id: Date.now(),
+      name,
+      email,
+      ic,
+      phone: "+60 12-000 0000",
+      role,
+      department: "HQ - Kuala Lumpur",
+      kycStatus: "Pending",
+      kycNote: "",
+      accountStatus: "Active",
+      mfaEnabled: false,
+      joined: "02 Jan 2027",
+      permissions: [...(ROLE_DEFAULT_PERMS[role] || ["users.read"])],
+      logs: [
+        { time: "Baru sebentar tadi", desc: "Akaun dicipta secara manual oleh Admin" }
+      ]
+    };
+
+    users.unshift(newUser);
+    document.getElementById("newUserName").value = "";
+    document.getElementById("newUserEmail").value = "";
+    document.getElementById("newUserIc").value = "";
+
+    closeAddUserModal();
+    renderTable();
+    showToast(`Pengguna ${name} berjaya ditambah.`);
+  }
+
+  function showToast(message) {
+    const container = document.getElementById("toastContainer");
+    const toast = document.createElement("div");
+    toast.className = "toast";
+    toast.textContent = message;
+    container.appendChild(toast);
+    setTimeout(() => {
+      toast.remove();
+    }, 3200);
+  }
+
+  // Initialize table on load
+  renderTable();
+</script>
+</body>
+</html>
